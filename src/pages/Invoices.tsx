@@ -91,7 +91,7 @@ export default function Invoices() {
                     <b className="num">{money(totals(v).total, cur)}</b>
                   </div>
                   <div className="rc-sub">
-                    <span>{v.no}{v.once ? " · one-time" : ""} · due {shortDate(v.due)}</span>
+                    <span>{v.no}{v.once ? " · one-time" : ""} · due {v.due.slice(0, 4) === today.slice(0, 4) ? shortDate(v.due).replace(/ \d{4}$/, "") : shortDate(v.due)}</span>
                     <Tag color={s.color} style={{ marginInlineEnd: 0 }}>{s.label}</Tag>
                   </div>
                 </RowCard>
