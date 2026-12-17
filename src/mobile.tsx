@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Button, FloatButton, Grid } from "antd";
+import { Button, Grid } from "antd";
 import { PlusOutlined } from "@ant-design/icons";
 
 /** Phones (iPhone 15–18 are 390–440px wide) get card lists and a floating add button. */
@@ -10,18 +10,10 @@ export const useMobile = () => {
 
 export function AddButton({ label, onClick }: { label: string; onClick: () => void }) {
   const mobile = useMobile();
-  return mobile ? (
-    <FloatButton
-      type="primary"
-      icon={<PlusOutlined />}
-      onClick={onClick}
-      aria-label={label}
-      tooltip={label}
-      className="fab"
-    />
-  ) : (
-    <Button type="primary" size="large" icon={<PlusOutlined />} onClick={onClick}>
-      {label}
+  // On phones it sits beside the page title, so it never covers a card.
+  return (
+    <Button type="primary" size="large" icon={<PlusOutlined />} onClick={onClick} className={mobile ? "add-m" : undefined}>
+      {mobile ? label.replace(/^(Add|New) /, "").replace(/^./, (c) => c.toUpperCase()) : label}
     </Button>
   );
 }

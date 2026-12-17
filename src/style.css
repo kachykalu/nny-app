@@ -63,3 +63,11 @@ body { margin: 0; }
   .line-row .pid { grid-column: 1 / -1; }
   .line-row .amt { align-self: center; padding-top: 0; font-size: 16px; }
 }
+@media (max-width: 767px) {
+  .page { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
+  .page-head { flex-wrap: nowrap; align-items: center; }
+  .add-m { height: 44px; padding-inline: 16px; border-radius: 22px; flex: none; }
+}
+@media (max-width: 767px) {
+  .nav .ant-tabs-tab + .ant-tabs-tab { margin-inline-start: 18px !important; }
+}
