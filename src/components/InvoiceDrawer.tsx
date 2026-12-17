@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import { App, Button, Drawer, Grid, Popconfirm, Space, Tag } from "antd";
-import { CheckOutlined, CopyOutlined, DeleteOutlined, DownloadOutlined, EditOutlined, LinkOutlined, PrinterOutlined, SendOutlined, WhatsAppOutlined } from "@ant-design/icons";
+import { CheckOutlined, CopyOutlined, DeleteOutlined, DownloadOutlined, EditOutlined, PrinterOutlined, SendOutlined, WhatsAppOutlined } from "@ant-design/icons";
 import { invoicePage } from "../../worker/invoicePage";
 import { invoiceText, shownStatus, todayISO, waNumber, type Invoice } from "../../shared/model";
 import { api, downloadFile } from "../api";
@@ -15,7 +15,7 @@ export default function InvoiceDrawer({ invoice: v, onClose, onEdit }: { invoice
   const screens = Grid.useBreakpoint();
   const frame = useRef<HTMLIFrameElement>(null);
 
-  const link = v && !ARTIFACT ? `${location.origin}/i/${v.token}` : "";
+  const link = v && !ARTIFACT ? `${location.origin}/i/${v.token}` : ""; // opens behind your login, for printing
   const st = v ? shownStatus(v) : "draft";
 
   const fit = () => {
@@ -28,14 +28,6 @@ export default function InvoiceDrawer({ invoice: v, onClose, onEdit }: { invoice
   const setStatus = (status: "sent" | "paid", done: string) =>
     run(() => api("POST", `invoices/${v!.id}/status`, { status, date: todayISO() }), done);
 
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(link);
-      message.success("Link copied — paste it to your client");
-    } catch {
-      message.info(link, 8);
-    }
-  };
 
   const copyText = async () => {
     const t = invoiceText(v!, data!.settings);
@@ -56,7 +48,7 @@ export default function InvoiceDrawer({ invoice: v, onClose, onEdit }: { invoice
   };
 
   const client = v?.client_id ? data?.clients.find((c) => c.id === v.client_id) : null;
-  const wa = v && data ? `https://wa.me/${waNumber(client?.phone || v.cphone)}?text=${encodeURIComponent(invoiceText(v, data.settings, link))}` : "";
+  const wa = v && data ? `https://wa.me/${waNumber(client?.phone || v.cphone)}?text=${encodeURIComponent(invoiceText(v, data.settings))}` : "";
 
   return (
     <Drawer
@@ -83,8 +75,8 @@ export default function InvoiceDrawer({ invoice: v, onClose, onEdit }: { invoice
               </>
             ) : (
               <>
-                <Button icon={<LinkOutlined />} onClick={copy}>Copy link</Button>
-                <Button icon={<PrinterOutlined />} href={link} target="_blank">Open / PDF</Button>
+                <Button icon={<PrinterOutlined />} href={link} target="_blank">PDF / Print</Button>
+                <Button icon={<CopyOutlined />} onClick={copyText}>Copy text</Button>
               </>
             )}
             <Button icon={<EditOutlined />} onClick={() => onEdit(v)}>Edit</Button>

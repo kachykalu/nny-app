@@ -66,7 +66,7 @@ async function checkAccess(req: Request, env: Env) {
   // Local development (npm run dev) runs without Cloudflare Access.
   if (host === "localhost" || host === "127.0.0.1") return;
   const team = (env.ACCESS_TEAM_DOMAIN || "").replace(/^https?:\/\//, "").replace(/\/.*$/, "");
-  if (!team || !env.ACCESS_AUD) throw new HttpError(503, "Login is not set up yet. Finish step 6 of the README.");
+  if (!team || !env.ACCESS_AUD) throw new HttpError(503, "Login is not set up yet. Finish step 4 of the README.");
   const token = req.headers.get("cf-access-jwt-assertion");
   if (!token) throw new HttpError(401, "Please sign in.");
   if (!jwks || jwksTeam !== team) {
@@ -344,7 +344,7 @@ async function api(req: Request, env: Env, path: string[]): Promise<Response> {
   throw new HttpError(404, "Not found.");
 }
 
-/* ---------------- public invoice pages ---------------- */
+/* ---------------- invoice pages (for viewing and saving as PDF) ---------------- */
 
 async function publicInvoice(req: Request, env: Env, token: string) {
   const html = (body: string, status = 200) =>
@@ -373,7 +373,11 @@ export default {
     try {
       if (parts[0] === "api" || parts[0] === "i") await ensureSchema(env);
       if (parts[0] === "api") return await api(req, env, parts.slice(1));
-      if (parts[0] === "i" && parts[1] && req.method === "GET") return await publicInvoice(req, env, parts[1]);
+      // Invoice pages sit behind the same login as the app (open them, then save as PDF).
+      if (parts[0] === "i" && parts[1] && req.method === "GET") {
+        await checkAccess(req, env);
+        return await publicInvoice(req, env, parts[1]);
+      }
       return new Response("Not found", { status: 404 });
     } catch (e) {
       if (e instanceof HttpError) return json({ error: e.message }, e.status);

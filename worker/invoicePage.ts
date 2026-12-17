@@ -61,7 +61,7 @@ export function invoicePage(v: Invoice, s: Settings, embed: boolean) {
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>${CSS}</style></head><body class="${embed ? "embed" : ""}">
-${embed ? "" : `<div class="bar"><button onclick="print()">Save as PDF / Print</button></div>`}
+${embed ? "" : `<div class="bar"><button onclick="print()">Save as PDF / Print</button></div><p style="max-width:800px;margin:8px auto 0;padding:0 12px;color:#6b655e;font-size:13px;text-align:right">In the print window, choose “Save as PDF”, then send the file to your client.</p><div></div>`}
 <main>${v.status === "draft" ? `<div class="draft">Draft — not yet issued</div>` : ""}<div class="inv">
 <div class="i-top"><div class="logo">NNY.</div><div class="i-from"><b>${esc(s.name || "Bags by NY")}</b>${rows([s.addr, s.phone, s.email])}</div></div>
 <div class="i-lab">Invoice ${esc(v.no)}</div>

@@ -1,6 +1,6 @@
 # NNY — inventory & invoices
 
-Inventory, clients and invoices for Bags by NY. React + Ant Design front end, a Cloudflare Worker API, a D1 database, and Cloudflare Access for login. Every invoice gets a private share link (`/i/…`) that clients can open without logging in.
+Inventory, clients and invoices for Bags by NY. React + Ant Design front end, a Cloudflare Worker API, a D1 database, and Cloudflare Access for login. Invoices go to clients as a PDF or WhatsApp text.
 
 ## How it fits together
 
@@ -29,18 +29,13 @@ The first deploy creates the D1 database `nny-db` for you. If the build log inst
 Your app is at `https://app.nny.workers.dev`. Until step 4 is done it shows **“Login is not set up yet.”** This is deliberate: no data is reachable without a login.
 
 ### 4. Turn on the login (Cloudflare Access)
-1. Dashboard → **Zero Trust**. If it's your first time, pick a team name and the **Free** plan.
-2. **Access → Applications → Add an application → Self-hosted**.
-   - Name: `NNY app`
-   - Domain: `app.nny.workers.dev`
-   - Policy: **Allow**, rule **Emails** = your email (add staff emails here later)
-3. Add a **second** self-hosted application for the same hostname with path `i/*`, policy action **Bypass**, rule **Everyone**. This keeps invoice links open to clients.
-4. Open the first application's settings and copy:
-   - **Application Audience (AUD) Tag**
-   - your **team domain**, e.g. `yourteam.cloudflareaccess.com`
-5. Send both to Claude (or put them in `wrangler.jsonc` under `vars`) and redeploy.
+Everything, including invoice pages, sits behind your login. Clients get invoices as a PDF or WhatsApp text, not a link.
+1. On the `app` Worker, open **Access** → **Manage access**. Scope: **All traffic**.
+2. Policy: **Allow** only your own email address (not a whole email domain). Add staff emails later.
+3. Copy the **AUD tag** and **JWKS** URL from **Application values** and send them to Claude, or put them in `wrangler.jsonc` under `vars` (`ACCESS_AUD`, and the team domain from the JWKS URL as `ACCESS_TEAM_DOMAIN`). Push to redeploy.
 
-Reload the app: you'll be asked for your email and a code, then you're in.
+### Sending an invoice
+Open it → **WhatsApp** (sends the invoice as text) or **PDF / Print** → *Save as PDF* → send the file.
 
 ## Working on it locally
 ```bash
