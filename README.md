@@ -26,13 +26,13 @@ The first deploy creates the D1 database `nny-db` for you. If the build log inst
 **Storage & Databases → D1 → Create** a database named `nny-db`, then send Claude its ID (or paste it into `wrangler.jsonc` as `"database_id": "…"` under `d1_databases`) and redeploy.
 
 ### 3. Open it
-Your app is at `https://nny-app.<your-subdomain>.workers.dev`. Until step 4 is done it shows **“Login is not set up yet.”** This is deliberate: no data is reachable without a login.
+Your app is at `https://app.nny.workers.dev`. Until step 4 is done it shows **“Login is not set up yet.”** This is deliberate: no data is reachable without a login.
 
 ### 4. Turn on the login (Cloudflare Access)
 1. Dashboard → **Zero Trust**. If it's your first time, pick a team name and the **Free** plan.
 2. **Access → Applications → Add an application → Self-hosted**.
    - Name: `NNY app`
-   - Domain: your `nny-app.<subdomain>.workers.dev` hostname
+   - Domain: `app.nny.workers.dev`
    - Policy: **Allow**, rule **Emails** = your email (add staff emails here later)
 3. Add a **second** self-hosted application for the same hostname with path `i/*`, policy action **Bypass**, rule **Everyone**. This keeps invoice links open to clients.
 4. Open the first application's settings and copy:
