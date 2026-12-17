@@ -17,7 +17,7 @@
   "vars": {
     // Cloudflare Access login (see README, step 4). Until both are filled in,
     // the live site refuses every data request, so nothing is left open.
-    "ACCESS_TEAM_DOMAIN": "",
-    "ACCESS_AUD": ""
+    "ACCESS_TEAM_DOMAIN": "tight-poetry-8bed.cloudflareaccess.com",
+    "ACCESS_AUD": "9ea8406332f9a67376a787bde9e29d9de834dff0d3eac8c7847055ff715bb07d"
   }
 }
