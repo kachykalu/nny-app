@@ -1,11 +1,11 @@
 import { useMemo, useState } from "react";
 import { Button, Card, Col, Empty, Input, Row, Segmented, Statistic, Table, Tag } from "antd";
-import { PlusOutlined } from "@ant-design/icons";
 import { money, shortDate, shownStatus, todayISO, totals, type Invoice, type ShownStatus } from "../../shared/model";
 import { useData } from "../store";
 import InvoiceEditor from "../components/InvoiceEditor";
 import InvoiceDrawer from "../components/InvoiceDrawer";
 import { STATUS } from "../status";
+import { AddButton, RowCard, useMobile } from "../mobile";
 
 export default function Invoices() {
   const { data } = useData();
@@ -40,6 +40,7 @@ export default function Invoices() {
     (v) => (filter === "all" || shownStatus(v, today) === filter) && (!q || `${v.no} ${v.cname}`.toLowerCase().includes(q.toLowerCase())),
   );
   const viewing = invoices.find((v) => v.id === viewId) || null;
+  const mobile = useMobile();
 
   return (
     <div className="page">
@@ -48,9 +49,7 @@ export default function Invoices() {
           <h1>Invoices</h1>
           <p>{settings.name || "Your business"} · Lagos</p>
         </div>
-        <Button type="primary" size="large" icon={<PlusOutlined />} onClick={() => setEditing("new")}>
-          New invoice
-        </Button>
+        <AddButton label="New invoice" onClick={() => setEditing("new")} />
       </div>
 
       <Row gutter={[12, 12]} style={{ marginBottom: 20 }}>
@@ -82,6 +81,30 @@ export default function Invoices() {
             />
           </div>
         </div>
+        {mobile ? (
+          <div className="cards">
+            {rows.length === 0 && (
+              <div className="muted" style={{ padding: 24, textAlign: "center" }}>
+                {invoices.length ? "No invoices match." : products.length ? "No invoices yet. Tap + to create one." : "Add your bags under Products, then create an invoice."}
+              </div>
+            )}
+            {rows.map((v) => {
+              const s = STATUS[shownStatus(v, today)];
+              return (
+                <RowCard key={v.id} onClick={() => setViewId(v.id)}>
+                  <div className="rc-top">
+                    <b>{v.cname || "No client yet"}</b>
+                    <b className="num">{money(totals(v).total, cur)}</b>
+                  </div>
+                  <div className="rc-sub">
+                    <span>{v.no}{v.once ? " · one-time" : ""} · due {shortDate(v.due)}</span>
+                    <Tag color={s.color} style={{ marginInlineEnd: 0 }}>{s.label}</Tag>
+                  </div>
+                </RowCard>
+              );
+            })}
+          </div>
+        ) : (
         <Table<Invoice>
           className="clickable-rows"
           rowKey="id"
@@ -109,6 +132,7 @@ export default function Invoices() {
             { title: "Total", key: "t", align: "right", className: "num", render: (_, v) => <b>{money(totals(v).total, cur)}</b>, sorter: (a, b) => totals(a).total - totals(b).total },
           ]}
         />
+        )}
       </Card>
 
       <InvoiceDrawer invoice={viewing} onClose={() => setViewId(null)} onEdit={(v) => setEditing(v)} />

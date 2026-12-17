@@ -5,6 +5,7 @@ import dayjs, { type Dayjs } from "dayjs";
 import { money, num, totals, type Invoice, type InvoiceInput, type Line } from "../../shared/model";
 import { api } from "../api";
 import { useData } from "../store";
+import { useMobile } from "../mobile";
 
 const ONCE = "__once";
 const blankLine = (): Line => ({ pid: "", desc: "", sub: "", qty: 1, price: 0 });
@@ -49,6 +50,7 @@ export default function InvoiceEditor({
   const [saving, setSaving] = useState<"" | "draft" | "issue" | "save">("");
   const [err, setErr] = useState("");
   const screens = Grid.useBreakpoint();
+  const mobile = useMobile();
 
   useEffect(() => {
     if (!open) return;
@@ -163,8 +165,8 @@ export default function InvoiceEditor({
       destroyOnHidden
       title={invoice ? `Edit ${invoice.no}` : "New invoice"}
       footer={
-        <Space wrap style={{ justifyContent: "flex-end", width: "100%" }}>
-          <Button onClick={onClose}>Cancel</Button>
+        <div className="editor-actions">
+          <Button className="hide-m" onClick={onClose}>Cancel</Button>
           {issued ? (
             <Button type="primary" loading={saving === "save"} onClick={() => save("save")}>Save changes</Button>
           ) : (
@@ -173,7 +175,7 @@ export default function InvoiceEditor({
               <Button type="primary" loading={saving === "issue"} onClick={() => save("issue")}>Issue invoice</Button>
             </>
           )}
-        </Space>
+        </div>
       }
     >
       <Form form={form} layout="vertical" onValuesChange={onValuesChange} requiredMark={false}>
@@ -223,6 +225,7 @@ export default function InvoiceEditor({
                     <div className="line-row">
                       <Form.Item name={[f.name, "pid"]} noStyle getValueProps={(v) => ({ value: v || undefined })}>
                         <Select
+                          className="pid"
                           showSearch={{ optionFilterProp: "label" }}
                           allowClear
                           placeholder="Custom item"
@@ -235,10 +238,10 @@ export default function InvoiceEditor({
                         <Input className="desc" placeholder="Description" aria-label="Description" />
                       </Form.Item>
                       <Form.Item name={[f.name, "qty"]} noStyle>
-                        <InputNumber min={0} style={{ width: "100%" }} aria-label="Quantity" />
+                        <InputNumber min={0} style={{ width: "100%" }} aria-label="Quantity" prefix={mobile ? <span className="muted">Qty</span> : undefined} inputMode="decimal" />
                       </Form.Item>
                       <Form.Item name={[f.name, "price"]} noStyle>
-                        <InputNumber min={0} style={{ width: "100%" }} {...thousands} aria-label="Unit price" />
+                        <InputNumber min={0} style={{ width: "100%" }} {...thousands} aria-label="Unit price" prefix={mobile ? <span className="muted">₦</span> : undefined} inputMode="decimal" />
                       </Form.Item>
                       <div className="amt">{m(num(l?.qty) * num(l?.price))}</div>
                       <Button type="text" icon={<DeleteOutlined />} aria-label="Remove item" onClick={() => (fields.length > 1 ? remove(f.name) : form.setFieldValue("lines", [blankLine()]))} />

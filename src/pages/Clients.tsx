@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { Button, Card, Form, Input, Modal, Popconfirm, Space, Table } from "antd";
-import { DeleteOutlined, EditOutlined, PlusOutlined, WhatsAppOutlined } from "@ant-design/icons";
+import { DeleteOutlined, EditOutlined, WhatsAppOutlined } from "@ant-design/icons";
 import { money, shownStatus, totals, waNumber, type Client } from "../../shared/model";
 import { api } from "../api";
 import { useData } from "../store";
+import { AddButton, RowCard, useMobile } from "../mobile";
 
 export default function Clients() {
   const { data, run } = useData();
@@ -11,6 +12,7 @@ export default function Clients() {
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<Client | "new" | null>(null);
   const [form] = Form.useForm();
+  const mobile = useMobile();
 
   const stats = (id: string) => {
     const mine = invoices.filter((v) => v.client_id === id);
@@ -39,12 +41,36 @@ export default function Clients() {
           <h1>Clients</h1>
           <p>Repeat customers and stockists. One-time buyers can go straight on an invoice.</p>
         </div>
-        <Button type="primary" size="large" icon={<PlusOutlined />} onClick={() => openEdit("new")}>Add client</Button>
+        <AddButton label="Add client" onClick={() => openEdit("new")} />
       </div>
       <Card styles={{ body: { padding: 0 } }}>
         <div style={{ padding: 12 }}>
           <Input.Search allowClear placeholder="Search clients" style={{ maxWidth: 320 }} value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
+        {mobile ? (
+          <div className="cards">
+            {rows.length === 0 && <div className="muted" style={{ padding: 24, textAlign: "center" }}>{clients.length ? "No clients match." : "No clients yet. Tap + to add one."}</div>}
+            {rows.map((c) => {
+              const st = stats(c.id);
+              return (
+                <RowCard key={c.id} onClick={() => openEdit(c)}>
+                  <div className="rc-top">
+                    <b>{c.name}</b>
+                    {st.owed ? <b className="num" style={{ color: "#c0392b" }}>{money(st.owed, settings.cur)}</b> : <span className="muted">Nothing owed</span>}
+                  </div>
+                  <div className="rc-sub">
+                    <span>{c.phone || c.email || "No contact"} · {st.count} invoice{st.count === 1 ? "" : "s"}</span>
+                    {waNumber(c.phone) && (
+                      <a href={`https://wa.me/${waNumber(c.phone)}`} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} className="wa-pill">
+                        <WhatsAppOutlined /> Chat
+                      </a>
+                    )}
+                  </div>
+                </RowCard>
+              );
+            })}
+          </div>
+        ) : (
         <Table<Client>
           rowKey="id"
           dataSource={rows}
@@ -89,9 +115,28 @@ export default function Clients() {
             },
           ]}
         />
+        )}
       </Card>
 
-      <Modal open={!!editing} title={editing === "new" ? "Add client" : "Edit client"} okText="Save" onOk={save} onCancel={() => setEditing(null)} destroyOnHidden forceRender>
+      <Modal
+        open={!!editing}
+        title={editing === "new" ? "Add client" : "Edit client"}
+        onCancel={() => setEditing(null)}
+        destroyOnHidden
+        forceRender
+        footer={
+          <div className="modal-actions">
+            {editing && editing !== "new" && (
+              <Popconfirm title={`Delete ${editing.name}?`} description="Their invoices keep their name and address." okText="Delete" okButtonProps={{ danger: true }} onConfirm={async () => { if (await run(() => api("DELETE", `clients/${editing.id}`), "Client deleted")) setEditing(null); }}>
+                <Button danger type="text" icon={<DeleteOutlined />}>Delete</Button>
+              </Popconfirm>
+            )}
+            <span style={{ flex: 1 }} />
+            <Button onClick={() => setEditing(null)}>Cancel</Button>
+            <Button type="primary" onClick={save}>Save</Button>
+          </div>
+        }
+      >
         <Form form={form} layout="vertical" requiredMark={false}>
           <Form.Item label="Name or business" name="name" rules={[{ required: true, whitespace: true, message: "Give the client a name" }]}><Input /></Form.Item>
           <Form.Item label="Phone / WhatsApp" name="phone"><Input inputMode="tel" placeholder="0803 000 0000" /></Form.Item>

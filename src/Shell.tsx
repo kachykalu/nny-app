@@ -32,7 +32,7 @@ export default function Shell() {
 
   return (
     <Layout style={{ minHeight: "100vh" }}>
-      <div style={{ position: "sticky", top: 0, zIndex: 10 }}>
+      <div className="app-top">
         <Layout.Header style={{ display: "flex", alignItems: "center", gap: 14 }}>
           <a href="#invoices" className="logo" aria-label="Home">NNY.</a>
           <span style={{ color: "#efebe6", fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>

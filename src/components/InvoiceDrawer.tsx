@@ -59,7 +59,7 @@ export default function InvoiceDrawer({ invoice: v, onClose, onEdit }: { invoice
       title={v && <Space>{v.no}<Tag color={STATUS[st].color}>{STATUS[st].label}</Tag></Space>}
       footer={
         v && (
-          <Space wrap>
+          <div className="drawer-actions">
             {v.status === "draft" ? (
               <Button type="primary" icon={<SendOutlined />} onClick={() => setStatus("sent", `${v.no} issued — stock updated`)}>Issue invoice</Button>
             ) : v.status === "paid" ? (
@@ -89,7 +89,7 @@ export default function InvoiceDrawer({ invoice: v, onClose, onEdit }: { invoice
             >
               <Button danger type="text" icon={<DeleteOutlined />}>Delete</Button>
             </Popconfirm>
-          </Space>
+          </div>
         )
       }
     >

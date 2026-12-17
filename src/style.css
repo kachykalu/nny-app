@@ -22,3 +22,44 @@ body { margin: 0; }
 .nav { background: #fff; border-bottom: 1px solid #e6e3df; padding: 0 16px; }
 .nav .ant-tabs-tab { font-weight: 600; padding: 14px 0; }
 .ant-statistic-content { font-size: clamp(18px, 5.2vw, 26px) !important; font-variant-numeric: tabular-nums; }
+
+/* ---------- phones (iPhone 15–18: 393–440px wide) ---------- */
+.app-top { position: sticky; top: 0; z-index: 10; padding-top: env(safe-area-inset-top); background: #141210; }
+.cards { display: grid; gap: 0; }
+.row-card { padding: 14px 16px; border-top: 1px solid #efebe6; background: #fff; }
+.row-card.tap { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.row-card.tap:active { background: #faf6f1; }
+.rc-top { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; font-size: 16px; }
+.rc-top > *:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rc-sub { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin-top: 6px; color: #6b655e; font-size: 14px; }
+.wa-pill { display: inline-flex; gap: 6px; align-items: center; padding: 4px 12px; border-radius: 99px; background: #1f7a4d; color: #fff !important; font-weight: 600; font-size: 14px; white-space: nowrap; }
+.fab { inset-inline-end: 20px !important; bottom: calc(24px + env(safe-area-inset-bottom)) !important; width: 60px !important; height: 60px !important; box-shadow: 0 6px 20px rgb(169 91 34 / .45) !important; }
+.drawer-actions, .editor-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.modal-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.ant-drawer-footer { padding-bottom: calc(12px + env(safe-area-inset-bottom)) !important; }
+.inv-frame { min-height: 600px; }
+@media (max-width: 767px) {
+  .page { padding: 16px 0 calc(110px + env(safe-area-inset-bottom)); }
+  .page-head { padding: 0 16px; margin-bottom: 14px; }
+  .page > .ant-row, .page > .ant-card { margin-inline: 12px !important; }
+  .page > .ant-row { width: auto; }
+  .ant-layout-header { height: 56px !important; line-height: 56px !important; padding: 0 16px !important; }
+  .logo { font-size: 22px; padding: 6px 9px 4px; }
+  .nav { padding: 0 8px; }
+  .nav .ant-tabs-tab { padding: 12px 4px; font-size: 15px; }
+  .nav .ant-tabs-nav-list { gap: 4px; }
+  /* iPhone zooms into any field under 16px — keep every field at 16px */
+  input, textarea, select, .ant-select, .ant-select-selector, .ant-picker-input > input, .ant-input-number-input, .ant-input { font-size: 16px !important; }
+  .ant-btn { min-height: 40px; }
+  .drawer-actions, .editor-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .drawer-actions > *, .editor-actions > * { width: 100%; margin: 0 !important; }
+  .drawer-actions .ant-btn, .editor-actions .ant-btn { width: 100%; height: 44px; }
+  .ant-drawer-body { padding: 16px !important; }
+  .ant-modal { max-width: calc(100vw - 24px) !important; top: 16px; }
+  .ant-statistic-title { font-size: 13px; }
+}
+@media (max-width: 767px) {
+  .hide-m { display: none !important; }
+  .line-row .pid { grid-column: 1 / -1; }
+  .line-row .amt { align-self: center; padding-top: 0; font-size: 16px; }
+}

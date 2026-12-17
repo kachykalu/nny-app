@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { Button, Card, Col, Form, Input, InputNumber, Modal, Popconfirm, Row, Space, Switch, Table, Tag } from "antd";
-import { DeleteOutlined, EditOutlined, PlusOutlined } from "@ant-design/icons";
+import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { money, type Product } from "../../shared/model";
 import { api } from "../api";
 import { useData } from "../store";
 import { thousands } from "../components/InvoiceEditor";
+import { AddButton, RowCard, useMobile } from "../mobile";
 
 export default function Products() {
   const { data, run } = useData();
@@ -16,6 +17,7 @@ export default function Products() {
   const [restock, setRestock] = useState<Product | null>(null);
   const [qty, setQty] = useState<number | null>(null);
   const [form] = Form.useForm();
+  const mobile = useMobile();
 
   const low = products.filter((p) => p.stock <= p.low);
   const value = products.reduce((a, p) => a + Math.max(0, p.stock) * (p.cost ?? p.price), 0);
@@ -47,7 +49,7 @@ export default function Products() {
             {low.length > 0 && <> · <span style={{ color: "#c0392b" }}>{low.length} low on stock</span></>}
           </p>
         </div>
-        <Button type="primary" size="large" icon={<PlusOutlined />} onClick={() => openEdit("new")}>Add product</Button>
+        <AddButton label="Add product" onClick={() => openEdit("new")} />
       </div>
 
       <Card styles={{ body: { padding: 0 } }}>
@@ -57,6 +59,23 @@ export default function Products() {
             <Switch checked={lowOnly} onChange={setLowOnly} /> Low stock only
           </label>
         </div>
+        {mobile ? (
+          <div className="cards">
+            {rows.length === 0 && <div className="muted" style={{ padding: 24, textAlign: "center" }}>{products.length ? "No products match." : "No products yet. Tap + to add your first bag."}</div>}
+            {rows.map((p) => (
+              <RowCard key={p.id} onClick={() => openEdit(p)}>
+                <div className="rc-top">
+                  <span><b>{p.name}</b>{p.variant && <span className="muted"> · {p.variant}</span>}</span>
+                  <b className="num">{money(p.price, cur)}</b>
+                </div>
+                <div className="rc-sub">
+                  <span>{p.stock <= p.low ? <Tag color="error" style={{ marginInlineEnd: 0 }}>{p.stock} in stock · low</Tag> : `${p.stock} in stock`}{p.sku ? ` · ${p.sku}` : ""}</span>
+                  <Button size="small" onClick={(e) => { e.stopPropagation(); setRestock(p); setQty(null); }}>Restock</Button>
+                </div>
+              </RowCard>
+            ))}
+          </div>
+        ) : (
         <Table<Product>
           rowKey="id"
           dataSource={rows}
@@ -91,9 +110,28 @@ export default function Products() {
             },
           ]}
         />
+        )}
       </Card>
 
-      <Modal open={!!editing} title={editing === "new" ? "Add product" : "Edit product"} okText="Save" onOk={save} onCancel={() => setEditing(null)} destroyOnHidden forceRender>
+      <Modal
+        open={!!editing}
+        title={editing === "new" ? "Add product" : "Edit product"}
+        onCancel={() => setEditing(null)}
+        destroyOnHidden
+        forceRender
+        footer={
+          <div className="modal-actions">
+            {editing && editing !== "new" && (
+              <Popconfirm title={`Delete ${editing.name}?`} description="Past invoices keep their lines." okText="Delete" okButtonProps={{ danger: true }} onConfirm={async () => { if (await run(() => api("DELETE", `products/${editing.id}`), "Product deleted")) setEditing(null); }}>
+                <Button danger type="text" icon={<DeleteOutlined />}>Delete</Button>
+              </Popconfirm>
+            )}
+            <span style={{ flex: 1 }} />
+            <Button onClick={() => setEditing(null)}>Cancel</Button>
+            <Button type="primary" onClick={save}>Save</Button>
+          </div>
+        }
+      >
         <Form form={form} layout="vertical" requiredMark={false}>
           <Form.Item label="Name" name="name" rules={[{ required: true, whitespace: true, message: "Give the product a name" }]}>
             <Input placeholder="NNY Duffel" />
