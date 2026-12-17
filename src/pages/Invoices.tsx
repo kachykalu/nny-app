@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Button, Card, Col, Empty, Input, Row, Segmented, Statistic, Table, Tag } from "antd";
+import { Button, Empty, Input, Segmented, Table, Tag } from "antd";
 import { money, shortDate, shownStatus, todayISO, totals, type Invoice, type ShownStatus } from "../../shared/model";
 import { useData } from "../store";
 import InvoiceEditor from "../components/InvoiceEditor";
@@ -52,25 +52,19 @@ export default function Invoices() {
         <AddButton label="New invoice" onClick={() => setEditing("new")} />
       </div>
 
-      <Row gutter={[12, 12]} style={{ marginBottom: 20 }}>
-        <Col xs={12} md={6}><Card><Statistic title="Outstanding" value={money(stats.out, cur)} /></Card></Col>
-        <Col xs={12} md={6}>
-          <Card>
-            <Statistic title={`${stats.overdueN} overdue`} value={money(stats.overdue, cur)} styles={{ content: { color: stats.overdueN ? "#c0392b" : undefined } }} />
-          </Card>
-        </Col>
-        <Col xs={12} md={6}><Card><Statistic title="Paid this month" value={money(stats.paid, cur)} /></Card></Col>
-        <Col xs={12} md={6}>
-          <Card onClick={() => (location.hash = "products")} style={{ cursor: "pointer" }}>
-            <Statistic title="Products low on stock" value={stats.low} styles={{ content: { color: stats.low ? "#c0392b" : undefined } }} />
-          </Card>
-        </Col>
-      </Row>
+      <div className="stats">
+        <div className="stat"><div className="stat-label">Outstanding</div><div className="stat-value">{money(stats.out, cur)}</div></div>
+        <div className="stat"><div className="stat-label">{stats.overdueN} overdue</div><div className={"stat-value" + (stats.overdueN ? " bad" : "")}>{money(stats.overdue, cur)}</div></div>
+        <div className="stat"><div className="stat-label">Paid this month</div><div className="stat-value">{money(stats.paid, cur)}</div></div>
+        <div className="stat tap" role="button" tabIndex={0} onClick={() => (location.hash = "products")} onKeyDown={(e) => e.key === "Enter" && (location.hash = "products")}>
+          <div className="stat-label">Low on stock</div><div className={"stat-value" + (stats.low ? " bad" : "")}>{stats.low} product{stats.low === 1 ? "" : "s"}</div>
+        </div>
+      </div>
 
-      <Card styles={{ body: { padding: 0 } }}>
-        <div style={{ display: "flex", gap: 12, flexWrap: "wrap", padding: 12 }}>
-          <Input.Search allowClear placeholder="Search invoice number or client" style={{ maxWidth: 320 }} value={q} onChange={(e) => setQ(e.target.value)} />
-          <div style={{ overflowX: "auto", maxWidth: "100%" }}>
+      <div className="panel">
+        <div className="panel-tools">
+          <Input.Search allowClear placeholder="Search invoice number or client" value={q} onChange={(e) => setQ(e.target.value)} />
+          <div className="seg-scroll">
             <Segmented
               value={filter}
               onChange={(v) => setFilter(v as any)}
@@ -84,7 +78,7 @@ export default function Invoices() {
         {mobile ? (
           <div className="cards">
             {rows.length === 0 && (
-              <div className="muted" style={{ padding: 24, textAlign: "center" }}>
+              <div className="empty-note">
                 {invoices.length ? "No invoices match." : products.length ? "No invoices yet. Tap + to create one." : "Add your bags under Products, then create an invoice."}
               </div>
             )}
@@ -133,7 +127,7 @@ export default function Invoices() {
           ]}
         />
         )}
-      </Card>
+      </div>
 
       <InvoiceDrawer invoice={viewing} onClose={() => setViewId(null)} onEdit={(v) => setEditing(v)} />
       <InvoiceEditor

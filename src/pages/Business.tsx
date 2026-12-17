@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Button, Card, Col, Form, Input, InputNumber, Row, Select } from "antd";
+import { Button, Col, Form, Input, InputNumber, Row, Select } from "antd";
 import { api } from "../api";
 import { useData } from "../store";
 
@@ -13,14 +13,14 @@ export default function Business() {
   useEffect(() => { form.setFieldsValue(s); }, [s, form]);
 
   return (
-    <div className="page" style={{ maxWidth: 860 }}>
+    <div className="page">
       <div className="page-head">
         <div>
           <h1>Business details</h1>
           <p>Printed on every invoice you send.</p>
         </div>
       </div>
-      <Card>
+      <div className="panel panel-body" style={{ maxWidth: 860 }}>
         <Form form={form} layout="vertical" requiredMark={false} onFinish={(v) => run(() => api("PUT", "settings", v), "Business details saved")}>
           <Row gutter={16}>
             <Col xs={24} md={12}><Form.Item label="Business name" name="name"><Input size="large" /></Form.Item></Col>
@@ -40,7 +40,7 @@ export default function Business() {
           </Row>
           <Button type="primary" htmlType="submit" size="large">Save details</Button>
         </Form>
-      </Card>
+      </div>
     </div>
   );
 }

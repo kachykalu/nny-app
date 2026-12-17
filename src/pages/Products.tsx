@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Card, Col, Form, Input, InputNumber, Modal, Popconfirm, Row, Space, Switch, Table, Tag } from "antd";
+import { Button, Col, Form, Input, InputNumber, Modal, Popconfirm, Row, Space, Switch, Table, Tag } from "antd";
 import { DeleteOutlined, EditOutlined } from "@ant-design/icons";
 import { money, type Product } from "../../shared/model";
 import { api } from "../api";
@@ -52,16 +52,16 @@ export default function Products() {
         <AddButton label="Add product" onClick={() => openEdit("new")} />
       </div>
 
-      <Card styles={{ body: { padding: 0 } }}>
-        <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center", padding: 12 }}>
-          <Input.Search allowClear placeholder="Search name, variant or SKU" style={{ maxWidth: 320 }} value={q} onChange={(e) => setQ(e.target.value)} />
-          <label style={{ display: "flex", gap: 8, alignItems: "center", cursor: "pointer" }}>
+      <div className="panel">
+        <div className="panel-tools">
+          <Input.Search allowClear placeholder="Search name, variant or SKU" value={q} onChange={(e) => setQ(e.target.value)} />
+          <label className="switch-label">
             <Switch checked={lowOnly} onChange={setLowOnly} /> Low stock only
           </label>
         </div>
         {mobile ? (
           <div className="cards">
-            {rows.length === 0 && <div className="muted" style={{ padding: 24, textAlign: "center" }}>{products.length ? "No products match." : "No products yet. Tap + to add your first bag."}</div>}
+            {rows.length === 0 && <div className="empty-note">{products.length ? "No products match." : "No products yet. Tap + to add your first bag."}</div>}
             {rows.map((p) => (
               <RowCard key={p.id} onClick={() => openEdit(p)}>
                 <div className="rc-top">
@@ -111,7 +111,7 @@ export default function Products() {
           ]}
         />
         )}
-      </Card>
+      </div>
 
       <Modal
         open={!!editing}

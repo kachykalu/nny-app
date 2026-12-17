@@ -33,14 +33,14 @@ export default function Shell() {
   return (
     <Layout style={{ minHeight: "100vh" }}>
       <div className="app-top">
-        <Layout.Header style={{ display: "flex", alignItems: "center", gap: 14 }}>
+        <div className="bar">
           <a href="#invoices" className="logo" aria-label="Home">NNY.</a>
-          <span style={{ color: "#efebe6", fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-            {data?.settings.name || "Bags by NY"}
-          </span>
-        </Layout.Header>
+          <span className="biz">{data?.settings.name || "Bags by NY"}</span>
+        </div>
         <div className="nav">
-          <Tabs activeKey={page} items={PAGES} onChange={(k) => (location.hash = k)} tabBarStyle={{ margin: 0 }} />
+          <div className="nav-in">
+            <Tabs activeKey={page} items={PAGES} onChange={(k) => (location.hash = k)} />
+          </div>
         </div>
       </div>
       <Layout.Content>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Card, Form, Input, Modal, Popconfirm, Space, Table } from "antd";
+import { Button, Form, Input, Modal, Popconfirm, Space, Table } from "antd";
 import { DeleteOutlined, EditOutlined, WhatsAppOutlined } from "@ant-design/icons";
 import { money, shownStatus, totals, waNumber, type Client } from "../../shared/model";
 import { api } from "../api";
@@ -43,13 +43,13 @@ export default function Clients() {
         </div>
         <AddButton label="Add client" onClick={() => openEdit("new")} />
       </div>
-      <Card styles={{ body: { padding: 0 } }}>
-        <div style={{ padding: 12 }}>
-          <Input.Search allowClear placeholder="Search clients" style={{ maxWidth: 320 }} value={q} onChange={(e) => setQ(e.target.value)} />
+      <div className="panel">
+        <div className="panel-tools">
+          <Input.Search allowClear placeholder="Search clients" value={q} onChange={(e) => setQ(e.target.value)} />
         </div>
         {mobile ? (
           <div className="cards">
-            {rows.length === 0 && <div className="muted" style={{ padding: 24, textAlign: "center" }}>{clients.length ? "No clients match." : "No clients yet. Tap + to add one."}</div>}
+            {rows.length === 0 && <div className="empty-note">{clients.length ? "No clients match." : "No clients yet. Tap + to add one."}</div>}
             {rows.map((c) => {
               const st = stats(c.id);
               return (
@@ -116,7 +116,7 @@ export default function Clients() {
           ]}
         />
         )}
-      </Card>
+      </div>
 
       <Modal
         open={!!editing}
