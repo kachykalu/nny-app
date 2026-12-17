@@ -1,9 +1,10 @@
-import { useRef } from "react";
-import { App, Button, Drawer, Grid, Popconfirm, Space, Tag } from "antd";
-import { CheckOutlined, CopyOutlined, DeleteOutlined, DownloadOutlined, EditOutlined, PrinterOutlined, SendOutlined, WhatsAppOutlined } from "@ant-design/icons";
+import { useRef, useState } from "react";
+import { App, Button, Drawer, Grid, Modal, Popconfirm, Space, Tag } from "antd";
+import { CheckOutlined, CopyOutlined, DeleteOutlined, DownloadOutlined, EditOutlined, FileImageOutlined, PrinterOutlined, SendOutlined, WhatsAppOutlined } from "@ant-design/icons";
 import { invoicePage } from "../../worker/invoicePage";
 import { invoiceText, shownStatus, todayISO, waNumber, type Invoice } from "../../shared/model";
-import { api, downloadFile } from "../api";
+import { api, downloadBlob, downloadFile } from "../api";
+import { invoiceImage } from "../invoiceImage";
 
 const ARTIFACT = import.meta.env.VITE_TARGET === "artifact";
 import { useData } from "../store";
@@ -14,6 +15,39 @@ export default function InvoiceDrawer({ invoice: v, onClose, onEdit }: { invoice
   const { message } = App.useApp();
   const screens = Grid.useBreakpoint();
   const frame = useRef<HTMLIFrameElement>(null);
+  const [imgBusy, setImgBusy] = useState(false);
+  const [preview, setPreview] = useState<{ url: string; name: string } | null>(null);
+
+  const saveImage = async () => {
+    if (!v || !data) return;
+    setImgBusy(true);
+    try {
+      const blob = await invoiceImage(v, data.settings);
+      const name = `Invoice ${v.no.replace(/[^\w\- ]+/g, "")}.png`;
+      const file = new File([blob], name, { type: "image/png" });
+      if (ARTIFACT) {
+        try {
+          await downloadBlob(name, blob);
+          message.success("Image saved");
+          return;
+        } catch { /* fall through to the preview */ }
+      } else if (navigator.canShare?.({ files: [file] })) {
+        try {
+          // iPhone: opens the share sheet — Save Image, WhatsApp, AirDrop…
+          await navigator.share({ files: [file], title: `Invoice ${v.no}` });
+          return;
+        } catch (e: any) {
+          if (e?.name === "AbortError") return;
+        }
+      }
+      setPreview({ url: URL.createObjectURL(blob), name });
+    } catch (e: any) {
+      message.error(e?.message || "Couldn’t make the image");
+    } finally {
+      setImgBusy(false);
+    }
+  };
+  const closePreview = () => { if (preview) URL.revokeObjectURL(preview.url); setPreview(null); };
 
   const link = v && !ARTIFACT ? `${location.origin}/i/${v.token}` : ""; // opens behind your login, for printing
   const st = v ? shownStatus(v) : "draft";
@@ -68,6 +102,7 @@ export default function InvoiceDrawer({ invoice: v, onClose, onEdit }: { invoice
               <Button type="primary" icon={<CheckOutlined />} onClick={() => setStatus("paid", `${v.no} marked paid`)}>Mark paid</Button>
             )}
             <Button icon={<WhatsAppOutlined />} href={wa} target="_blank" style={{ background: "#1f7a4d", borderColor: "#1f7a4d", color: "#fff" }}>WhatsApp</Button>
+            <Button icon={<FileImageOutlined />} loading={imgBusy} onClick={saveImage}>Save image</Button>
             {ARTIFACT ? (
               <>
                 <Button icon={<DownloadOutlined />} onClick={download}>Download</Button>
@@ -99,6 +134,21 @@ export default function InvoiceDrawer({ invoice: v, onClose, onEdit }: { invoice
           <iframe key={`${v.id}-${rev}`} ref={frame} className="inv-frame" {...(ARTIFACT ? { srcDoc: invoicePage(v, data!.settings, true) } : { src: `/i/${v.token}?embed=1` })} title={`Invoice ${v.no}`} onLoad={fit} style={{ height: 1000 }} />
         </>
       )}
+      <Modal
+        open={!!preview}
+        onCancel={closePreview}
+        title="Invoice image"
+        footer={
+          <div className="modal-actions">
+            <span style={{ flex: 1 }} />
+            <Button onClick={closePreview}>Done</Button>
+            {!ARTIFACT && preview && <Button type="primary" href={preview.url} download={preview.name} icon={<DownloadOutlined />}>Download</Button>}
+          </div>
+        }
+      >
+        <p className="muted" style={{ marginTop: 0 }}>On iPhone: press and hold the picture, then tap <b>Save to Photos</b> or <b>Share</b>.</p>
+        {preview && <img src={preview.url} alt="Invoice" style={{ width: "100%", border: "1px solid #ebe7e1", borderRadius: 8, display: "block" }} />}
+      </Modal>
     </Drawer>
   );
 }

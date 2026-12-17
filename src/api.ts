@@ -28,3 +28,7 @@ export async function api<T = any>(method: "GET" | "POST" | "PUT" | "DELETE", pa
 export async function downloadFile(_filename: string, _html: string): Promise<void> {
   throw new Error("Use Open / PDF instead.");
 }
+
+export async function downloadBlob(_filename: string, _blob: Blob): Promise<void> {
+  throw new Error("not available");
+}

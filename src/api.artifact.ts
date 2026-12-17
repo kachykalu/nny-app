@@ -298,3 +298,10 @@ export async function downloadFile(filename: string, html: string) {
     await dl.save({ filename, data: html });
   }
 }
+
+/** Save a picture or other file for the viewer. */
+export async function downloadBlob(filename: string, blob: Blob) {
+  const dl = await window.claude?.use("downloads");
+  if (!dl) throw new Error("Downloads aren’t available here.");
+  await dl.save({ filename, data: blob });
+}

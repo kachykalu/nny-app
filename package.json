@@ -11,8 +11,11 @@
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
+    "@fontsource/anton": "^5.3.1",
+    "@fontsource/inter": "^5.3.2",
     "antd": "^6.7.4",
     "dayjs": "^1.11.23",
+    "html-to-image": "^1.11.13",
     "jose": "^6.3.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
