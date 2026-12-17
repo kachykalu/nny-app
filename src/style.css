@@ -1,0 +1,24 @@
+body { margin: 0; }
+.logo { font: 400 26px/1 Anton, Impact, "Arial Narrow", sans-serif; background: #c9a06b; color: #141210; padding: 7px 10px 5px; border-radius: 4px; letter-spacing: .01em; }
+.page { max-width: 1240px; margin: 0 auto; padding: 24px 16px 64px; }
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+.page-head h1 { margin: 0; font-size: clamp(28px, 4vw, 40px); line-height: 1.1; font-weight: 700; letter-spacing: -.02em; }
+.page-head p { margin: 4px 0 0; color: #6b655e; }
+.muted { color: #6b655e; }
+.num { font-variant-numeric: tabular-nums; }
+.clickable-rows .ant-table-row { cursor: pointer; }
+.totals { margin-left: auto; width: min(100%, 320px); }
+.totals div { display: flex; justify-content: space-between; padding: 3px 0; font-variant-numeric: tabular-nums; }
+.totals .big { font-weight: 700; font-size: 18px; border-top: 1px solid #141210; margin-top: 6px; padding-top: 8px; }
+.line-row { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1.4fr) 90px 130px 110px 32px; gap: 8px; align-items: start; }
+.line-row .amt { text-align: right; padding-top: 5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .line-row { grid-template-columns: 1fr 1fr; background: #faf8f5; padding: 10px; border-radius: 8px; }
+  .line-row .desc { grid-column: 1 / -1; }
+  .line-row .amt { text-align: left; }
+  .line-head { display: none !important; }
+}
+.inv-frame { width: 100%; border: 1px solid #e6e3df; border-radius: 8px; background: #fff; display: block; }
+.nav { background: #fff; border-bottom: 1px solid #e6e3df; padding: 0 16px; }
+.nav .ant-tabs-tab { font-weight: 600; padding: 14px 0; }
+.ant-statistic-content { font-size: clamp(18px, 5.2vw, 26px) !important; font-variant-numeric: tabular-nums; }
